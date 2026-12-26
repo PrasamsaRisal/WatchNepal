@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -11,10 +10,11 @@ from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from backend.auth.routes import router as auth_router
+from backend.domains.routes import router as domains_router
 
 app = FastAPI(
-    title="WatchNepal",
-    description="WatchNepal Admin Authentication",
+    title="WatchNepal API",
+    description="WatchNepal Admin Authentication and Website Reliability and Security Monitoring Platform",
     version="1.0.0",
 )
 
@@ -30,4 +30,21 @@ app.include_router(auth_router)
 
 @app.get("/")
 async def home():
-    return {"message": "WatchNepal API is running."}
+    return {
+        "message": "Welcome to WatchNepal API",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy"
+    }
+
+
+app.include_router(
+    domains_router,
+    prefix="/domains",
+    tags=["Website Monitoring"]
+)
