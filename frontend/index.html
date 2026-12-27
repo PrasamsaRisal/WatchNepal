@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WatchNepal</title>
+<style>
+  :root { --bg:#0b1020; --panel:#131a2e; --line:#232c47; --text:#e6e9f2; --muted:#8b95b3;
+          --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --accent:#3b82f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Segoe UI",Arial,sans-serif; }
+  header { padding:18px 28px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; }
+  header h1 { margin:0; font-size:20px; }
+  header span { color:var(--muted); font-size:13px; }
+  main { max-width:1100px; margin:0 auto; padding:24px 20px 60px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:18px; }
+  textarea { width:100%; min-height:110px; background:#0b1020; color:var(--text); border:1px solid var(--line);
+             border-radius:8px; padding:10px; font-family:Consolas,monospace; font-size:13px; resize:vertical; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:12px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:14px; cursor:pointer; }
+  button.secondary { background:transparent; border:1px solid var(--line); color:var(--text); }
+  button.on { background:var(--ok); }
+  button:disabled { opacity:.6; cursor:wait; }
+  select { background:#0b1020; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  label { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  #msg { font-size:13px; color:var(--muted); margin-left:auto; }
+  #msg.err { color:var(--bad); }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card .n { font-size:28px; font-weight:700; }
+  .card .l { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:var(--muted); font-weight:500; font-size:12px; text-transform:uppercase; padding:8px 10px; }
+  td { padding:10px; border-top:1px solid var(--line); vertical-align:top; }
+  .badge { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .badge.ok { background:rgba(34,197,94,.15); color:var(--ok); }
+  .badge.warn { background:rgba(245,158,11,.15); color:var(--warn); }
+  .badge.bad { background:rgba(239,68,68,.15); color:var(--bad); }
+  .issue { font-size:13px; color:var(--muted); }
+  .issue b { color:var(--text); font-weight:600; }
+  .url { font-family:Consolas,monospace; font-size:13px; word-break:break-all; }
+  #incidents div { padding:8px 0; border-top:1px solid var(--line); font-size:13px; }
+  #incidents div:first-child { border-top:0; }
+  .t { color:var(--muted); margin-right:8px; }
+  @media (max-width:700px) { .cards { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<header><h1>WatchNepal</h1><span>Website reliability and security monitor</span></header>
+<main>
+  <div class="panel">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Websites to monitor (one per line)</div>
+    <textarea id="urls">https://example.com
+https://httpbin.org/status/500
+https://httpbin.org/delay/5
+https://thisdomaindoesnotexist12345.com
+http://localhost:9000</textarea>
+    <div class="controls">
+  <button id="checkBtn" onclick="runCheck()">Check now</button>
+  <button id="autoBtn" class="secondary" onclick="toggleAuto()">Auto-monitor: off</button>
+  <select id="interval">
+    <option value="15">every 15 s</option>
+    <option value="30" selected>every 30 s</option>
+    <option value="60">every 1 min</option>
+    <option value="300">every 5 min</option>
+  </select>
+  <label><input type="checkbox" id="watch"> Detect content changes (static sites only)</label>
+  <button class="secondary" onclick="resetBaseline()">Reset baseline</button>
+  
+  <!-- NEW ATTACK BUTTONS -->
+  <button class="secondary" style="color: #ef4444; border-color: #ef4444;" onclick="runStress()">💥 Run Stress Test</button>
+  <button class="secondary" style="color: #f59e0b; border-color: #f59e0b;" onclick="runDDoS()">🤖 Simulate DDoS</button>
+  
+  <span id="msg">Ready.</span>
+</div>
+
+  <div class="cards">
+    <div class="card"><div class="n" id="cTotal">0</div><div class="l">Sites</div></div>
+    <div class="card"><div class="n" id="cOk" style="color:var(--ok)">0</div><div class="l">Healthy</div></div>
+    <div class="card"><div class="n" id="cWarn" style="color:var(--warn)">0</div><div class="l">Warnings</div></div>
+    <div class="card"><div class="n" id="cBad" style="color:var(--bad)">0</div><div class="l">Problems</div></div>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead><tr><th>Site</th><th>Status</th><th>HTTP</th><th>Response</th><th>Details</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5" style="color:var(--muted)">No checks yet. Click "Check now".</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">Incident log (this session)</div>
+    <div id="incidents"><div style="color:var(--muted)">Nothing yet.</div></div>
+  </div>
+</main>
+
+<script>
+const API = "http://localhost:8001";
+const WARNING_TYPES = ["slow_response", "ssl_expiring", "suspected_compromise", "http_error"];
+let timer = null;
+let running = false;
+const lastState = {};
+const incidentLog = [];
+
+const el = (id) => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function setMsg(text, isErr) {
+  const m = el("msg");
+  m.textContent = text;
+  m.className = isErr ? "err" : "";
+}
+
+function classify(r) {
+  if (r.ok) return "ok";
+  const onlyWarnings = r.issues.length > 0 && r.issues.every((i) => WARNING_TYPES.includes(i.type));
+  return onlyWarnings ? "warn" : "bad";
+}
+
+function render(data) {
+  let ok = 0, warn = 0, bad = 0;
+  const rows = data.map((r) => {
+    const c = classify(r);
+    if (c === "ok") ok++; else if (c === "warn") warn++; else bad++;
+    const label = { ok: "Healthy", warn: "Warning", bad: "Problem" }[c];
+    const issues = r.issues.length
+      ? r.issues.map((i) => `<div class="issue"><b>${esc(i.type)}</b> - ${esc(i.details)}</div>`).join("")
+      : `<div class="issue">No issues</div>`;
+    return `<tr>
+      <td class="url">${esc(r.url)}</td>
+      <td><span class="badge ${c}">${label}</span></td>
+      <td>${r.status_code ?? "-"}</td>
+      <td>${r.response_ms != null ? r.response_ms + " ms" : "-"}</td>
+      <td>${issues}</td></tr>`;
+  });
+  el("rows").innerHTML = rows.join("") || `<tr><td colspan="5">No sites.</td></tr>`;
+  el("cTotal").textContent = data.length;
+  el("cOk").textContent = ok;
+  el("cWarn").textContent = warn;
+  el("cBad").textContent = bad;
+}
+
+function trackIncidents(data) {
+  const time = new Date().toLocaleTimeString();
+  data.forEach((r) => {
+    const was = lastState[r.url];
+    if (!r.ok && was !== false) {
+      incidentLog.unshift({ time, text: `${r.url} - ${r.issues.map((i) => i.type).join(", ")}`, bad: true });
+    } else if (r.ok && was === false) {
+      incidentLog.unshift({ time, text: `${r.url} - recovered`, bad: false });
+    }
+    lastState[r.url] = r.ok;
+  });
+  const box = el("incidents");
+  box.innerHTML = incidentLog.length
+    ? incidentLog.slice(0, 30).map((i) =>
+        `<div><span class="t">${esc(i.time)}</span><span style="color:${i.bad ? "var(--bad)" : "var(--ok)"}">${esc(i.text)}</span></div>`
+      ).join("")
+    : `<div style="color:var(--muted)">Nothing yet.</div>`;
+}
+
+async function runCheck() {
+  if (running) return;
+  running = true;
+  el("checkBtn").disabled = true;
+  setMsg("Checking...");
+  const urls = el("urls").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  try {
+    const res = await fetch(API + "/api/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ urls, watch_content: el("watch").checked }),
+    });
+    if (!res.ok) throw new Error("API returned " + res.status);
+    const data = await res.json();
+    render(data);
+    trackIncidents(data);
+    setMsg("Last check: " + new Date().toLocaleTimeString());
+  } catch (e) {
+    setMsg("Cannot reach the API at " + API + " - is it running? (" + e.message + ")", true);
+  } finally {
+    running = false;
+    el("checkBtn").disabled = false;
+  }
+}
+
+function toggleAuto() {
+  const btn = el("autoBtn");
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+    btn.textContent = "Auto-monitor: off";
+    btn.className = "secondary";
+    return;
+  }
+  const seconds = parseInt(el("interval").value, 10);
+  timer = setInterval(runCheck, seconds * 1000);
+  btn.textContent = "Auto-monitor: on";
+  btn.className = "on";
+  runCheck();
+}
+
+async function resetBaseline() {
+  try {
+    await fetch(API + "/api/baseline/reset", { method: "POST" });
+    setMsg("Baseline cleared. The next check saves a new one.");
+  } catch (e) {
+    setMsg("Cannot reach the API.", true);
+  }
+}
+async function runStress() {
+  setMsg("Launching stress test...");
+  try {
+    await fetch(API + "/api/stress", { method: "POST" });
+    setMsg("💥 Attack launched for 30 seconds!");
+  } catch (e) {
+    setMsg("Failed to launch attack.", true);
+  }
+}
+
+async function runDDoS() {
+  if(!confirm("This will simulate a massive botnet attack. Continue?")) return;
+  setMsg("Launching DDoS Botnet simulation...");
+  try {
+    await fetch(API + "/api/ddos", { method: "POST" });
+    setMsg("🤖 Botnet active! Watch the dashboard for massive latency/503s.");
+  } catch (e) {
+    setMsg("Failed to launch DDoS sim.", true);
+  }
+}
+</script>
+</body>
+</html>
