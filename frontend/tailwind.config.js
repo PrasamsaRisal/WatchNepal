@@ -8,12 +8,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Color Hunt palette: 131b2b / 2f4a63 / 5b91a3 / cfeae0
-        ink: "#131b2b",
-        deep: "#2f4a63",
-        accent: "#5b91a3",
-        mint: "#cfeae0",
-        mist: "#f2f8f5",
+        // Blue palette: cobalt_blue / twitter_blue / icy_blue / alice_blue
+        ink: "#051d40",
+        deep: "#0d47a1",
+        accent: "#1976d2",
+        mint: "#bbdefb",
+        mist: "#f4fafe",
         panel: "#ffffff",
         // Meaning-only status colors
         ok: "#1f8a70",
@@ -21,7 +21,7 @@ module.exports = {
         bad: "#c0392b",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(19, 27, 43, 0.04), 0 8px 24px rgba(47, 74, 99, 0.07)",
+        card: "0 1px 2px rgba(5, 29, 64, 0.04), 0 8px 24px rgba(13, 71, 161, 0.07)",
       },
       fontFamily: {
         sans: [
