@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Python
 __pycache__/
 *.py[cod]
@@ -25,3 +26,32 @@ reports/*
 # Operating system
 .DS_Store
 Thumbs.db
+=======
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Database and logs
+*.log
+
+# Generated reports
+reports/*
+
+# Operating system
+.DS_Store
+Thumbs.db
+>>>>>>> origin/feature-2

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # WatchNepal
 
 Website reliability and security monitoring platform built to detect downtime, degradation, and tampering—starting with free status monitoring for major Nepali services.
@@ -28,3 +29,7 @@ WatchNepal/
 ├── frontend/
 │   └── index.html           # Dashboard UI (configured for [http://127.0.0.1:8000](http://127.0.0.1:8000))
 └── checker.py               # Standalone v2 monitoring & tamper-detection reference engine
+=======
+# WatchNepal
+A watchMan for websites that monitors websites every few seconds and provide reliable alerts.
+>>>>>>> origin/feature-2

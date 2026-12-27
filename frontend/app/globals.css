@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* 18px base so text stays readable when projected */
+    font-size: 112.5%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-mist text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-mint text-ink;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-mint/70 bg-panel shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-mist disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-deep text-white hover:bg-ink;
+  }
+
+  .btn-secondary {
+    @apply border border-mint bg-white text-deep hover:bg-mist;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-mint bg-white px-4 py-3 text-base text-ink placeholder:text-deep/50 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+  }
+
+  .label {
+    @apply mb-1.5 block text-base font-semibold text-deep;
+  }
+}

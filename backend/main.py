@@ -42,9 +42,9 @@ from starlette.middleware.sessions import SessionMiddleware
 # from backend.auth.routes import router as auth_router
 
 app = FastAPI(
-    title="WatchNepal",
-    description="WatchNepal Admin Authentication",
-    version="1.0.0",
+    title="WatchNepal API",
+    description="Website Reliability and Security Monitoring Platform",
+    version="1.0.0"
 )
 
 app.add_middleware(
@@ -71,5 +71,22 @@ from backend.api_adapter import router as api_adapter_router
 app.include_router(api_adapter_router, prefix="/api", tags=["Frontend Adapter"])
 
 @app.get("/")
-async def home():
-    return {"message": "WatchNepal API is running."}
+def home():
+    return {
+        "message": "Welcome to WatchNepal API",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy"
+    }
+
+
+app.include_router(
+    domains_router,
+    prefix="/domains",
+    tags=["Website Monitoring"]
+)
