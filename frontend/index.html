@@ -56,23 +56,24 @@ https://httpbin.org/delay/5
 https://thisdomaindoesnotexist12345.com
 http://localhost:9000</textarea>
     <div class="controls">
-  <button id="checkBtn" onclick="runCheck()">Check now</button>
-  <button id="autoBtn" class="secondary" onclick="toggleAuto()">Auto-monitor: off</button>
-  <select id="interval">
-    <option value="15">every 15 s</option>
-    <option value="30" selected>every 30 s</option>
-    <option value="60">every 1 min</option>
-    <option value="300">every 5 min</option>
-  </select>
-  <label><input type="checkbox" id="watch"> Detect content changes (static sites only)</label>
-  <button class="secondary" onclick="resetBaseline()">Reset baseline</button>
-  
-  <!-- NEW ATTACK BUTTONS -->
-  <button class="secondary" style="color: #ef4444; border-color: #ef4444;" onclick="runStress()">💥 Run Stress Test</button>
-  <button class="secondary" style="color: #f59e0b; border-color: #f59e0b;" onclick="runDDoS()">🤖 Simulate DDoS</button>
-  
-  <span id="msg">Ready.</span>
-</div>
+      <button id="checkBtn" onclick="runCheck()">Check now</button>
+      <button id="autoBtn" class="secondary" onclick="toggleAuto()">Auto-monitor: off</button>
+      <select id="interval">
+        <option value="15">every 15 s</option>
+        <option value="30" selected>every 30 s</option>
+        <option value="60">every 1 min</option>
+        <option value="300">every 5 min</option>
+      </select>
+      <label><input type="checkbox" id="watch"> Detect content changes (static sites only)</label>
+      <button class="secondary" onclick="resetBaseline()">Reset baseline</button>
+
+      <!-- NEW ATTACK BUTTONS -->
+      <button class="secondary" style="color: #ef4444; border-color: #ef4444;" onclick="runStress()">💥 Run Stress Test</button>
+      <button class="secondary" style="color: #f59e0b; border-color: #f59e0b;" onclick="runDDoS()">🤖 Simulate DDoS</button>
+
+      <span id="msg">Ready.</span>
+    </div>
+  </div>
 
   <div class="cards">
     <div class="card"><div class="n" id="cTotal">0</div><div class="l">Sites</div></div>
@@ -95,7 +96,7 @@ http://localhost:9000</textarea>
 </main>
 
 <script>
-const API = "http://localhost:8001";
+const API = "http://127.0.0.1:8000";
 const WARNING_TYPES = ["slow_response", "ssl_expiring", "suspected_compromise", "http_error"];
 let timer = null;
 let running = false;
@@ -212,6 +213,7 @@ async function resetBaseline() {
     setMsg("Cannot reach the API.", true);
   }
 }
+
 async function runStress() {
   setMsg("Launching stress test...");
   try {
@@ -223,7 +225,7 @@ async function runStress() {
 }
 
 async function runDDoS() {
-  if(!confirm("This will simulate a massive botnet attack. Continue?")) return;
+  if (!confirm("This will simulate a massive botnet attack. Continue?")) return;
   setMsg("Launching DDoS Botnet simulation...");
   try {
     await fetch(API + "/api/ddos", { method: "POST" });
