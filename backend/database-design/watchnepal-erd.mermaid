@@ -1,0 +1,94 @@
+erDiagram
+    users ||--o{ domain_memberships : has
+    domains ||--o{ domain_memberships : grants
+    domains |o--o{ monitored_sites : contains
+    users |o--o{ monitored_sites : creates
+    users |o--o{ incidents : acknowledges
+    monitored_sites ||--o{ monitoring_runs : has
+    monitoring_runs ||--o{ check_results : produces
+    incidents ||--o{ incident_events : records
+    users |o--o{ incident_events : performs
+    monitored_sites ||--o{ incidents : raises
+
+    users {
+        uuid id PK
+        text google_sub UK
+        text email
+        text name
+        timestamptz created_at
+    }
+
+    domains {
+        uuid id PK
+        text hostname "unique once verified"
+        text token_hash
+        timestamptz token_expires_at
+        timestamptz verified_at "null = unverified"
+        timestamptz last_checked_at
+        timestamptz created_at
+    }
+
+    domain_memberships {
+        uuid domain_id PK, FK
+        uuid user_id PK, FK
+        text role "ADMIN or VIEWER"
+        timestamptz created_at
+    }
+
+    monitored_sites {
+        uuid id PK
+        uuid domain_id FK "nullable"
+        uuid created_by FK "nullable"
+        text name
+        text url
+        int interval_seconds
+        int timeout_ms
+        boolean is_active
+        text current_status
+        text baseline_hash "nullable"
+        timestamptz last_checked_at
+        timestamptz created_at
+    }
+
+    monitoring_runs {
+        uuid id PK
+        uuid site_id FK
+        text status "overall verdict"
+        timestamptz started_at
+        timestamptz finished_at "nullable"
+    }
+
+    check_results {
+        uuid id PK
+        uuid run_id FK
+        text probe_name
+        text check_type "HTTP, DNS or TLS"
+        text status
+        int http_status "nullable"
+        int response_time_ms "nullable"
+        timestamptz tls_expires_at "nullable"
+        text content_hash "nullable"
+        text error_message "nullable"
+        timestamptz checked_at
+    }
+
+    incidents {
+        uuid id PK
+        uuid site_id FK
+        text type
+        text severity
+        text summary
+        timestamptz opened_at
+        timestamptz acknowledged_at "nullable"
+        uuid acknowledged_by FK "nullable"
+        timestamptz resolved_at "null = active"
+    }
+
+    incident_events {
+        uuid id PK
+        uuid incident_id FK
+        text event_type
+        uuid actor_user_id FK "null = system"
+        text message "nullable"
+        timestamptz created_at
+    }
