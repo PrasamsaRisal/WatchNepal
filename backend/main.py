@@ -40,7 +40,7 @@ load_dotenv(ROOT_DIR / ".env", override=True)
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
-from backend.auth.routes import router as auth_router
+# from backend.auth.routes import router as auth_router
 
 app = FastAPI(
     title="WatchNepal",
@@ -55,7 +55,7 @@ app.add_middleware(
     https_only=os.getenv("ENVIRONMENT") == "production",
 )
 
-app.include_router(auth_router)
+# app.include_router(auth_router)
 
 
 @app.get("/")
